@@ -5,27 +5,58 @@ export const DEFAULT_CATEGORIES = [
   { id: 'sueldo', name: 'Sueldo', type: 'ingreso', color: '#0f766e', icon: '💼' },
   { id: 'extras', name: 'Trabajos extra', type: 'ingreso', color: '#0891b2', icon: '💻' },
   { id: 'otros-ingresos', name: 'Otros ingresos', type: 'ingreso', color: '#64748b', icon: '💰' },
-  { id: 'vivienda', name: 'Vivienda (alquiler, expensas)', type: 'gasto', color: '#7c3aed', icon: '🏠' },
   { id: 'super', name: 'Supermercado', type: 'gasto', color: '#16a34a', icon: '🛒' },
-  { id: 'servicios', name: 'Servicios (luz, gas, internet)', type: 'gasto', color: '#0284c7', icon: '💡' },
-  { id: 'transporte', name: 'Transporte', type: 'gasto', color: '#ea580c', icon: '🚌' },
-  { id: 'salud', name: 'Salud', type: 'gasto', color: '#dc2626', icon: '💊' },
-  { id: 'educacion', name: 'Educación', type: 'gasto', color: '#ca8a04', icon: '📚' },
-  { id: 'salidas', name: 'Salidas y comida afuera', type: 'gasto', color: '#db2777', icon: '🍽️' },
-  { id: 'ropa', name: 'Ropa', type: 'gasto', color: '#9333ea', icon: '👕' },
+  { id: 'auto', name: 'Auto', type: 'gasto', color: '#ea580c', icon: '🚗' },
+  { id: 'salidas', name: 'Salidas', type: 'gasto', color: '#db2777', icon: '🍽️' },
+  { id: 'verduleria', name: 'Verdulería', type: 'gasto', color: '#65a30d', icon: '🥕' },
+  { id: 'carniceria', name: 'Carnicería', type: 'gasto', color: '#be123c', icon: '🥩' },
+  { id: 'polleria', name: 'Pollería', type: 'gasto', color: '#d97706', icon: '🍗' },
+  { id: 'casa', name: 'Casa', type: 'gasto', color: '#7c3aed', icon: '🏠' },
+  { id: 'tarjeta', name: 'Tarjeta', type: 'gasto', color: '#b91c1c', icon: '💳' },
   { id: 'suscripciones', name: 'Suscripciones', type: 'gasto', color: '#2563eb', icon: '📺' },
-  { id: 'tarjeta', name: 'Tarjeta / deudas', type: 'gasto', color: '#b91c1c', icon: '💳' },
-  { id: 'regalos', name: 'Regalos', type: 'gasto', color: '#f59e0b', icon: '🎁' },
   { id: 'otros-gastos', name: 'Otros gastos', type: 'gasto', color: '#6b7280', icon: '📦' },
+  { id: 'servicios', name: 'Servicios', type: 'gasto', color: '#0284c7', icon: '💡' },
+  { id: 'farmacia', name: 'Farmacia', type: 'gasto', color: '#dc2626', icon: '💊' },
+  { id: 'ropa', name: 'Ropa', type: 'gasto', color: '#9333ea', icon: '👕' },
+  { id: 'regalos', name: 'Regalos', type: 'gasto', color: '#f59e0b', icon: '🎁' },
+  { id: 'gym', name: 'Gym', type: 'gasto', color: '#0d9488', icon: '🏋️' },
+  { id: 'gasti', name: 'Gasti', type: 'gasto', color: '#4f46e5', icon: '😎' },
+  { id: 'viqui', name: 'Viqui', type: 'gasto', color: '#c026d3', icon: '🌻' },
 ].map((c) => ({ budget: 0, ...c }));
 
 const DEFAULT_ICONS = new Map(DEFAULT_CATEGORIES.map((c) => [c.id, c.icon]));
+
+const VERSION = 2;
+
+// Categorías de gasto de la versión 1 que en la 2 pasan a ser otra.
+const RENAMED_V1 = { vivienda: 'casa', transporte: 'auto', salud: 'farmacia' };
+
+// Lleva datos de la versión 1 a la lista de gastos de la versión 2.
+// Los ingresos quedan como estaban; los gastos toman la lista nueva conservando
+// tope y color si ya existían; los movimientos de categorías renombradas se reasignan.
+// Las categorías creadas por el usuario quedan al final, y también "Educación" si tiene movimientos.
+export function migrateV1(categories, transactions) {
+  const remap = (id) => RENAMED_V1[id] || id;
+  const txs = transactions.map((t) => ({ ...t, categoryId: remap(t.categoryId) }));
+  const used = new Set(txs.map((t) => t.categoryId));
+  const prev = new Map(categories.map((c) => [remap(c.id), c]));
+  const defaultIds = new Set(DEFAULT_CATEGORIES.map((d) => d.id));
+
+  const income = categories.filter((c) => c.type === 'ingreso');
+  const expense = DEFAULT_CATEGORIES.filter((d) => d.type === 'gasto').map((d) => {
+    const p = prev.get(d.id);
+    return p ? { ...d, color: p.color, budget: p.budget } : { ...d };
+  });
+  const extra = categories.filter((c) => c.type === 'gasto' && !defaultIds.has(remap(c.id)) &&
+    (c.id !== 'educacion' || used.has('educacion')));
+  return { categories: [...income, ...expense, ...extra], transactions: txs };
+}
 
 export const CURRENCIES = ['ARS', 'USD', 'EUR', 'UYU', 'CLP', 'MXN', 'COP', 'PEN'];
 
 export function defaultState() {
   return {
-    version: 1,
+    version: VERSION,
     settings: { currency: 'ARS', savingsGoal: 0 },
     categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
     transactions: [],
@@ -40,7 +71,7 @@ export function normalizeState(raw) {
   if (!Array.isArray(raw.categories) || !Array.isArray(raw.transactions)) {
     throw new Error('El archivo no parece un respaldo de Mis Finanzas.');
   }
-  const categories = raw.categories.map((c) => {
+  let categories = raw.categories.map((c) => {
     if (!c || !c.id || !c.name || !['gasto', 'ingreso'].includes(c.type)) throw new Error('Hay una categoría inválida.');
     return {
       id: String(c.id),
@@ -51,7 +82,7 @@ export function normalizeState(raw) {
       budget: Number.isInteger(c.budget) && c.budget > 0 ? c.budget : 0,
     };
   });
-  const transactions = raw.transactions.map((t) => {
+  let transactions = raw.transactions.map((t) => {
     if (!t || !t.id || !['gasto', 'ingreso'].includes(t.type) || !DATE_RE.test(t.date)) {
       throw new Error('Hay un movimiento inválido.');
     }
@@ -65,9 +96,10 @@ export function normalizeState(raw) {
       note: String(t.note ?? ''),
     };
   });
+  if (!(raw.version >= VERSION)) ({ categories, transactions } = migrateV1(categories, transactions));
   const s = raw.settings || {};
   return {
-    version: 1,
+    version: VERSION,
     settings: {
       currency: CURRENCIES.includes(s.currency) ? s.currency : 'ARS',
       savingsGoal: Number.isInteger(s.savingsGoal) && s.savingsGoal > 0 ? s.savingsGoal : 0,
