@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis Finanzas</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Mis Finanzas</h1>
+      <div class="month-nav">
+        <button type="button" id="prevMonth" aria-label="Mes anterior">‹</button>
+        <span id="monthLabel" aria-live="polite"></span>
+        <button type="button" id="nextMonth" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <button type="button" data-view="resumen">Resumen</button>
+      <button type="button" data-view="movimientos">Movimientos</button>
+      <button type="button" data-view="categorias">Categorías</button>
+      <button type="button" data-view="ajustes">Ajustes</button>
+    </nav>
+  </header>
+
+  <main id="view"></main>
+
+  <button type="button" id="addBtn" class="fab" aria-label="Agregar movimiento">+</button>
+
+  <dialog id="txDialog" aria-labelledby="txTitle">
+    <form id="txForm">
+      <h2 id="txTitle">Nuevo movimiento</h2>
+      <div class="type-toggle" role="radiogroup" aria-label="Tipo">
+        <label><input type="radio" name="type" value="gasto" checked><span>Gasto</span></label>
+        <label><input type="radio" name="type" value="ingreso"><span>Ingreso</span></label>
+      </div>
+      <label class="field">Monto
+        <input name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" required>
+      </label>
+      <label class="field">Categoría
+        <select name="categoryId" required></select>
+      </label>
+      <label class="field">Fecha
+        <input name="date" type="date" required>
+      </label>
+      <label class="field">Descripción
+        <input name="note" type="text" maxlength="80" placeholder="Opcional, por ej. «Compra semanal»">
+      </label>
+      <p class="form-error" id="txError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="txDelete" class="btn danger">Eliminar</button>
+        <span class="spacer"></span>
+        <button type="button" id="txCancel" class="btn">Cancelar</button>
+        <button type="submit" class="btn primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

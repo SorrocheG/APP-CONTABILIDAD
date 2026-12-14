@@ -1,0 +1,11 @@
+{
+  "name": "app-contabilidad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mis Finanzas: registro de ingresos y gastos personales por categoría, con meta de ahorro mensual.",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/"
+  }
+}
