@@ -1,7 +1,10 @@
 // Permite abrir la app sin conexión. Primero intenta la red (para tener siempre la
 // última versión) y, si no hay conexión, usa la copia guardada.
-const CACHE = 'mis-finanzas-v2';
-const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/calc.js', 'js/format.js', 'js/store.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'mis-finanzas-v3';
+const FILES = [
+  './', 'index.html', 'styles.css', 'js/app.js', 'js/calc.js', 'js/format.js', 'js/store.js',
+  'logo.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
