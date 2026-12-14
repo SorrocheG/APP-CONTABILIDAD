@@ -2,59 +2,96 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Mis Finanzas</title>
-  <meta name="theme-color" content="#0f766e">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+  <meta name="description" content="Tus ingresos y gastos por categoría, y tu meta de ahorro mensual.">
+  <meta name="theme-color" content="#f3f5f4">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Finanzas">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <h1>Mis Finanzas</h1>
+      <h1 id="viewTitle">Resumen</h1>
       <div class="month-nav">
-        <button type="button" id="prevMonth" aria-label="Mes anterior">‹</button>
+        <button type="button" id="prevMonth" aria-label="Mes anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
         <span id="monthLabel" aria-live="polite"></span>
-        <button type="button" id="nextMonth" aria-label="Mes siguiente">›</button>
+        <button type="button" id="nextMonth" aria-label="Mes siguiente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
       </div>
     </div>
-    <nav class="tabs" aria-label="Secciones">
-      <button type="button" data-view="resumen">Resumen</button>
-      <button type="button" data-view="movimientos">Movimientos</button>
-      <button type="button" data-view="categorias">Categorías</button>
-      <button type="button" data-view="ajustes">Ajustes</button>
-    </nav>
   </header>
 
   <main id="view"></main>
 
-  <button type="button" id="addBtn" class="fab" aria-label="Agregar movimiento">+</button>
+  <nav class="bottom-nav" aria-label="Secciones">
+    <button type="button" class="nav-btn" data-view="resumen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>
+      <span>Resumen</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="movimientos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      <span>Movimientos</span>
+    </button>
+    <button type="button" class="nav-add" id="addBtn" aria-label="Agregar movimiento">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" class="nav-btn" data-view="categorias">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span>Categorías</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
 
   <dialog id="txDialog" aria-labelledby="txTitle">
-    <form id="txForm">
-      <h2 id="txTitle">Nuevo movimiento</h2>
-      <div class="type-toggle" role="radiogroup" aria-label="Tipo">
+    <form id="txForm" data-type="gasto">
+      <div class="sheet-grab" aria-hidden="true"><span></span></div>
+      <div class="sheet-head">
+        <h2 id="txTitle">Nuevo movimiento</h2>
+        <button type="button" id="txClose" class="icon-btn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="type-toggle" role="radiogroup" aria-label="Tipo de movimiento">
         <label><input type="radio" name="type" value="gasto" checked><span>Gasto</span></label>
         <label><input type="radio" name="type" value="ingreso"><span>Ingreso</span></label>
       </div>
-      <label class="field">Monto
-        <input name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" required>
+      <label class="amount-field">
+        <span class="sr-only">Monto</span>
+        <span class="currency" id="currencySymbol" aria-hidden="true">$</span>
+        <input name="amount" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" required>
       </label>
-      <label class="field">Categoría
-        <select name="categoryId" required></select>
-      </label>
-      <label class="field">Fecha
-        <input name="date" type="date" required>
-      </label>
-      <label class="field">Descripción
-        <input name="note" type="text" maxlength="80" placeholder="Opcional, por ej. «Compra semanal»">
-      </label>
+      <div class="field">
+        <span class="field-label" id="catLabel">Categoría</span>
+        <div class="chips" id="catChips" role="radiogroup" aria-labelledby="catLabel"></div>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">Fecha</span>
+          <input name="date" type="date" required>
+        </label>
+        <label class="field grow">
+          <span class="field-label">Descripción</span>
+          <input name="note" type="text" maxlength="80" placeholder="Opcional" enterkeyhint="done">
+        </label>
+      </div>
       <p class="form-error" id="txError" role="alert"></p>
       <div class="dialog-actions">
         <button type="button" id="txDelete" class="btn danger">Eliminar</button>
-        <span class="spacer"></span>
-        <button type="button" id="txCancel" class="btn">Cancelar</button>
-        <button type="submit" class="btn primary">Guardar</button>
+        <button type="submit" class="btn primary grow">Guardar</button>
       </div>
     </form>
   </dialog>

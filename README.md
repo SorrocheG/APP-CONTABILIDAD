@@ -3,6 +3,10 @@
 App web para llevar las finanzas personales: cargás tus **ingresos** y tus **gastos**, cada uno con su
 **categoría**, y la app te muestra en qué se va la plata y cuánto te queda para ahorrar cada mes.
 
+Pensada para el celular: barra de navegación abajo, formulario como hoja que sube desde abajo
+(se cierra deslizándola), categorías con íconos para elegir con un toque y cambio de mes deslizando
+a los costados. Se puede **instalar como app** y funciona **sin conexión**.
+
 ## Qué hace
 
 - **Cargar movimientos**: botón `+`, elegís Gasto o Ingreso, monto, categoría, fecha y una descripción opcional.
@@ -27,6 +31,9 @@ Si borrás los datos del navegador o cambiás de dispositivo, usá **Ajustes →
 Es una página estática (HTML, CSS y JavaScript, sin dependencias). La forma más simple de usarla desde el
 celular y la computadora es publicarla con **GitHub Pages**: en el repositorio, *Settings → Pages →
 Deploy from a branch → `main` / root*. Quedará en `https://<usuario>.github.io/APP-CONTABILIDAD/`.
+
+Para instalarla en el celular: en Android (Chrome) menú ⋮ → *Instalar app* / *Agregar a la pantalla principal*;
+en iPhone (Safari) Compartir → *Agregar a inicio*.
 
 Para probarla localmente (requiere Node.js):
 

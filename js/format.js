@@ -28,6 +28,11 @@ export function fmtDate(iso) {
 
 export const pct = (ratio) => `${Math.round(ratio * 100)}%`;
 
+export function currencySymbol(currency = 'ARS') {
+  const part = new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency');
+  return part ? part.value : '$';
+}
+
 export function compactMoney(cents, currency = 'ARS') {
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100);
 }

@@ -2,22 +2,24 @@
 const KEY = 'mis-finanzas:v1';
 
 export const DEFAULT_CATEGORIES = [
-  { id: 'sueldo', name: 'Sueldo', type: 'ingreso', color: '#0f766e' },
-  { id: 'extras', name: 'Trabajos extra', type: 'ingreso', color: '#0891b2' },
-  { id: 'otros-ingresos', name: 'Otros ingresos', type: 'ingreso', color: '#64748b' },
-  { id: 'vivienda', name: 'Vivienda (alquiler, expensas)', type: 'gasto', color: '#7c3aed' },
-  { id: 'super', name: 'Supermercado', type: 'gasto', color: '#16a34a' },
-  { id: 'servicios', name: 'Servicios (luz, gas, internet)', type: 'gasto', color: '#0284c7' },
-  { id: 'transporte', name: 'Transporte', type: 'gasto', color: '#ea580c' },
-  { id: 'salud', name: 'Salud', type: 'gasto', color: '#dc2626' },
-  { id: 'educacion', name: 'Educación', type: 'gasto', color: '#ca8a04' },
-  { id: 'salidas', name: 'Salidas y comida afuera', type: 'gasto', color: '#db2777' },
-  { id: 'ropa', name: 'Ropa', type: 'gasto', color: '#9333ea' },
-  { id: 'suscripciones', name: 'Suscripciones', type: 'gasto', color: '#2563eb' },
-  { id: 'tarjeta', name: 'Tarjeta / deudas', type: 'gasto', color: '#b91c1c' },
-  { id: 'regalos', name: 'Regalos', type: 'gasto', color: '#f59e0b' },
-  { id: 'otros-gastos', name: 'Otros gastos', type: 'gasto', color: '#6b7280' },
+  { id: 'sueldo', name: 'Sueldo', type: 'ingreso', color: '#0f766e', icon: '💼' },
+  { id: 'extras', name: 'Trabajos extra', type: 'ingreso', color: '#0891b2', icon: '💻' },
+  { id: 'otros-ingresos', name: 'Otros ingresos', type: 'ingreso', color: '#64748b', icon: '💰' },
+  { id: 'vivienda', name: 'Vivienda (alquiler, expensas)', type: 'gasto', color: '#7c3aed', icon: '🏠' },
+  { id: 'super', name: 'Supermercado', type: 'gasto', color: '#16a34a', icon: '🛒' },
+  { id: 'servicios', name: 'Servicios (luz, gas, internet)', type: 'gasto', color: '#0284c7', icon: '💡' },
+  { id: 'transporte', name: 'Transporte', type: 'gasto', color: '#ea580c', icon: '🚌' },
+  { id: 'salud', name: 'Salud', type: 'gasto', color: '#dc2626', icon: '💊' },
+  { id: 'educacion', name: 'Educación', type: 'gasto', color: '#ca8a04', icon: '📚' },
+  { id: 'salidas', name: 'Salidas y comida afuera', type: 'gasto', color: '#db2777', icon: '🍽️' },
+  { id: 'ropa', name: 'Ropa', type: 'gasto', color: '#9333ea', icon: '👕' },
+  { id: 'suscripciones', name: 'Suscripciones', type: 'gasto', color: '#2563eb', icon: '📺' },
+  { id: 'tarjeta', name: 'Tarjeta / deudas', type: 'gasto', color: '#b91c1c', icon: '💳' },
+  { id: 'regalos', name: 'Regalos', type: 'gasto', color: '#f59e0b', icon: '🎁' },
+  { id: 'otros-gastos', name: 'Otros gastos', type: 'gasto', color: '#6b7280', icon: '📦' },
 ].map((c) => ({ budget: 0, ...c }));
+
+const DEFAULT_ICONS = new Map(DEFAULT_CATEGORIES.map((c) => [c.id, c.icon]));
 
 export const CURRENCIES = ['ARS', 'USD', 'EUR', 'UYU', 'CLP', 'MXN', 'COP', 'PEN'];
 
@@ -45,6 +47,7 @@ export function normalizeState(raw) {
       name: String(c.name),
       type: c.type,
       color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#6b7280',
+      icon: typeof c.icon === 'string' && c.icon.length <= 8 ? c.icon : DEFAULT_ICONS.get(String(c.id)) || '',
       budget: Number.isInteger(c.budget) && c.budget > 0 ? c.budget : 0,
     };
   });
@@ -122,7 +125,7 @@ export function addCategory({ name, type }) {
   const used = new Set(s.categories.map((c) => c.color));
   const palette = ['#0f766e', '#7c3aed', '#ea580c', '#0284c7', '#db2777', '#16a34a', '#ca8a04', '#2563eb', '#dc2626', '#9333ea'];
   const color = palette.find((c) => !used.has(c)) || palette[s.categories.length % palette.length];
-  s.categories.push({ id: uid(), name, type, color, budget: 0 });
+  s.categories.push({ id: uid(), name, type, color, icon: '', budget: 0 });
   commit();
 }
 
